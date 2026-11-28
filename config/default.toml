@@ -121,3 +121,19 @@ name = "SvrSvr09PlusMatchHook"
 address = 0x8255F710
 registers = ["r3"]
 return_on_true = true
+
+# Skip intros (src/skip_intros.cpp, issue #12): the legal screen's shown state (sub_82406708)
+# about to compare its frame count with its 300-frame minimum (cmpwi r11,300).
+[[midasm_hook]]
+name = "SvrSkipIntrosLegalHook"
+address = 0x82406720
+registers = ["r11"]
+
+# The logo scene's create function (sub_82406398, movies\logo.bik): true returns r3 = 0 (no
+# scene; the sequencer goes on to the title screen).
+[[midasm_hook]]
+name = "SvrSkipIntrosLogoHook"
+address = 0x82406398
+registers = ["r3"]
+return_on_true = true
+
