@@ -413,6 +413,10 @@ bool PacWrongGame(rfs::Entry* mod, rfs::Entry* game) {
 // starts, read-only after.
 std::unordered_map<rfs::Entry*, rfs::Entry*> g_redirects;
 std::unordered_map<std::string, rfs::Entry*> g_added;
+// The files mods add, by name alone (null when two of them share the name): for a file the game
+// asks for in another folder than the mod put it in. Mods made for the Xbox 360 sometimes put a new
+// superstar's titantron in movies (SVR09+'s 050.bik), where the game looks in movies\titantron.
+std::unordered_map<std::string, rfs::Entry*> g_added_by_name;
 rfs::Device* g_game_device = nullptr;  // the disc's: other devices (saves) aren't touched
 
 // Every file the game opens (rex::filesystem::SetOpenRedirect).
@@ -421,8 +425,18 @@ rfs::Entry* RedirectOpen(rfs::Entry* entry, rfs::Entry* parent, std::string_view
     if (!parent || parent->device() != g_game_device)
       return nullptr;
     auto added = g_added.find(Key(parent->path() + "\\" + std::string(name)));
-    if (added == g_added.end())
-      return nullptr;
+    if (added == g_added.end()) {
+      auto same_name = g_added_by_name.find(Lower(name));
+      if (same_name == g_added_by_name.end() || !same_name->second)
+        return nullptr;
+      static std::mutex s_name_mutex;
+      static std::unordered_set<rfs::Entry*> s_name_logged;
+      std::lock_guard lock(s_name_mutex);
+      if (s_name_logged.insert(same_name->second).second)
+        REXLOG_INFO("Mods: the game opened {}\\{}: the mod's {} ({} bytes)", parent->path(), name,
+                    same_name->second->path(), same_name->second->size());
+      return same_name->second;
+    }
     static std::mutex s_added_mutex;
     static std::unordered_set<rfs::Entry*> s_added_logged;
     std::lock_guard lock(s_added_mutex);
@@ -558,6 +572,10 @@ class ModsDevice final : public rfs::Device {
               }
               replaced_[target] = file;
               g_added[target] = file;
+              const std::string bare = Lower(p.back());
+              if (auto [it, fresh] = g_added_by_name.try_emplace(bare, file);
+                  !fresh && it->second != file)
+                it->second = nullptr;  // two files of that name: the folder decides
               return;
             }
             // 0014.pac: one member of a .pac, placed once all the mods are in.
