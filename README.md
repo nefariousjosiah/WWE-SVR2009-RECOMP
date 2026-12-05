@@ -37,7 +37,9 @@ what it needs to run well on today's hardware. Mods are up to you ([Mods](#mods)
   WrestleMania cutscenes too (with their captions in sync).
 - **480p up to 8K:** Auto picks 1440p on 1080p and 1440p screens, 4K on 4K screens and 720p on the
   Steam Deck and laptops' built-in graphics; 480p helps weak graphics cards. The console's edge
-  blur and its background blur (depth of field) are off for a sharp image; both are settings.
+  blur is off for a sharp image (a setting). SvR 2009 has no depth of field during matches, unlike
+  SvR 2008, so the crowd is sharp either way: the **Background blur** setting only affects the few
+  places outside matches where the game uses it.
 - **Widescreen and ultrawide (experimental):** 16:10, 21:9 and 32:9 fill the whole screen, in
   matches and menus alike, with nothing stretched.
 - **Smooth on lower-end PCs too:** no first-time stutters, and far less work per frame.

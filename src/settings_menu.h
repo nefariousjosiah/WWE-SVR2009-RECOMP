@@ -177,8 +177,8 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
          "The game's own anti-aliasing blurs every edge, and more so above 720p. Off keeps the "
          "picture sharp; On is how the console looked."},
         {"Background blur", {"Off (sharp)", "On (original)"},
-         "Depth of field: the game blurs the crowd and the arena behind the wrestlers. Off keeps "
-         "everything sharp; On is how the console looked."},
+         "Depth of field, outside matches only: the game doesn't use it during a match. Off "
+         "keeps everything sharp; On is how the console looked."},
         {"FPS counter", {"Show", "Hide"}, "The frame rate in the corner. F2 also shows or hides it."},
         {"Sound", {"On", "Muted"}, "Mute all of the game's sound."},
         // The languages on the disc. UTF-8 escapes: the source isn't compiled as UTF-8 everywhere.
@@ -713,7 +713,7 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
     ImGui::TextColored(ImColor(text), "WHAT'S NEW");
     ImGui::PopFont();
     ImGui::Dummy(ImVec2(0, 6 * s));
-    ImGui::PushFont(g_menu_font, 13 * s);
+    ImGui::PushFont(ReadableFont(), 21 * s);
     ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + inner);
     std::istringstream in(notes);
     std::string line;
@@ -873,8 +873,8 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
       }
 
       ImGui::Dummy(ImVec2(0, 10 * s));
-      ImGui::PushFont(g_menu_font, 13 * s);
-      ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(178, 184, 198, 255));
+      ImGui::PushFont(ReadableFont(), kReadableSize * s);
+      ImGui::PushStyleColor(ImGuiCol_Text, kReadableColour);
       ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + inner);
       const float hint_y = ImGui::GetCursorPosY();
       if (selected_ == kUpdate)
@@ -885,6 +885,8 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
       ImGui::SetCursorPosY(std::max(ImGui::GetCursorPosY(), hint_y + 3 * ImGui::GetTextLineHeightWithSpacing()));
       ImGui::PopTextWrapPos();
       ImGui::PopStyleColor();
+      ImGui::PopFont();
+      ImGui::PushFont(g_menu_font, 13 * s);
       ImGui::Dummy(ImVec2(0, 6 * s));
       ImGui::TextColored(ImColor(dim), "Up/Down choose   Left/Right change   B/Esc close");
       ImGui::PopFont();
@@ -1183,14 +1185,16 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
       }
 
       ImGui::Dummy(ImVec2(0, 10 * s));
-      ImGui::PushFont(g_menu_font, 13 * s);
-      ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(178, 184, 198, 255));
+      ImGui::PushFont(ReadableFont(), kReadableSize * s);
+      ImGui::PushStyleColor(ImGuiCol_Text, kReadableColour);
       ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + inner);
       const float hint_y = ImGui::GetCursorPosY();
       ImGui::TextWrapped("%s", ModsHint(items[mods_sel_]).c_str());
       ImGui::SetCursorPosY(std::max(ImGui::GetCursorPosY(), hint_y + 4 * ImGui::GetTextLineHeightWithSpacing()));
       ImGui::PopTextWrapPos();
       ImGui::PopStyleColor();
+      ImGui::PopFont();
+      ImGui::PushFont(g_menu_font, 13 * s);
       ImGui::Dummy(ImVec2(0, 6 * s));
       ImGui::TextColored(ImColor(dim), "Up/Down choose   A or Left/Right switch   B/Esc back");
       ImGui::PopFont();
