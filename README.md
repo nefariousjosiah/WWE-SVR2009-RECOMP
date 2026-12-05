@@ -11,7 +11,7 @@ what it needs to run well on today's hardware. Mods are up to you ([Mods](#mods)
 > disc. None of the disc's files are in this project or its downloads, and it does not condone
 > piracy: please buy the game.
 >
-> **Version 4.0, still updated.** Run into a problem?
+> **Version 4.0.2, still updated.** Run into a problem?
 > [Open an issue](https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP/issues) with `game.log` from
 > the game's folder, your graphics card and a screenshot.
 
@@ -64,6 +64,29 @@ what it needs to run well on today's hardware. Mods are up to you ([Mods](#mods)
 <p align="center">
   <img src="docs/settings-menu.png" width="420" alt="The in-game settings menu (F1, or Back + Start on a controller)">
 </p>
+
+## Recent updates
+
+<p align="center">
+  <img src="docs/mods/rumble-divas.jpg" width="49%" alt="SVR09+: Divas in the Royal Rumble">
+  <img src="docs/mods/maria-vs-kane-match.jpg" width="49%" alt="SVR09+: Maria vs. Kane">
+</p>
+
+- **v4.0.1 – v4.0.2:** Titantrons that mods add now play (SVR09+'s Godfather), and the settings
+  menu's help text is easier to read.
+- **v4.0:** PlayStation and keyboard button prompts in the menus, loading tips and matches; a new
+  **Controls** page where you set your own keys; the intros can be skipped.
+- **v3.0:** **Mods,** with support for yumboy11's SVR09+ 1.1: Divas in every match type and the
+  Royal Rumble, any title on anyone, and more ([Mods](#mods)).
+- **v2.2:** **Unlock everything** in one setting.
+- **v2.1 – v2.1.1:** 16:10, 21:9 and 32:9 screen shapes that fill the whole game.
+- **v2.0 – v2.0.4:** Any resolution from 480p up to 8K, blur settings and sharper matches; voice and
+  commentary lines end cleanly; Shift, Ctrl and Alt work as keyboard buttons.
+- **v1.0 – v1.0.1:** Play in English, Español, Français, Deutsch or Italiano, and Road to
+  WrestleMania captions stay in sync at 60 fps.
+
+Every release and what changed:
+[Releases](https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP/releases).
 
 ## Windows: install and play
 
