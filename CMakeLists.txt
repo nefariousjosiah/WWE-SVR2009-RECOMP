@@ -4,7 +4,7 @@
 
 cmake_minimum_required(VERSION 3.25)
 # The release version (shown in the in-game settings menu; package_release.ps1 uses it too).
-project(svr2009 VERSION 4.0.2 LANGUAGES CXX)
+project(svr2009 VERSION 4.0.3 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -26,6 +26,7 @@ set(SVR2009_SOURCES
     src/pad_icons.cpp
     src/key_glyphs.cpp
     src/skip_intros.cpp
+    src/vibration_setting.cpp
     src/updater.cpp
 )
 

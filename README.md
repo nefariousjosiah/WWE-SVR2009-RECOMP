@@ -11,7 +11,7 @@ what it needs to run well on today's hardware. Mods are up to you ([Mods](#mods)
 > disc. None of the disc's files are in this project or its downloads, and it does not condone
 > piracy: please buy the game.
 >
-> **Version 4.0.2, still updated.** Run into a problem?
+> **Version 4.0.3, still updated.** Run into a problem?
 > [Open an issue](https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP/issues) with `game.log` from
 > the game's folder, your graphics card and a screenshot.
 
@@ -72,6 +72,7 @@ what it needs to run well on today's hardware. Mods are up to you ([Mods](#mods)
   <img src="docs/mods/maria-vs-kane-match.jpg" width="49%" alt="SVR09+: Maria vs. Kane">
 </p>
 
+- **v4.0.3:** The game's Vibration option stays off once you save it (issue #22).
 - **v4.0.1 – v4.0.2:** Titantrons that mods add now play (SVR09+'s Godfather), and the settings
   menu's help text is easier to read.
 - **v4.0:** PlayStation and keyboard button prompts in the menus, loading tips and matches; a new
