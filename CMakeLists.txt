@@ -4,7 +4,7 @@
 
 cmake_minimum_required(VERSION 3.25)
 # The release version (shown in the in-game settings menu; package_release.ps1 uses it too).
-project(svr2009 VERSION 4.0.3 LANGUAGES CXX)
+project(svr2009 VERSION 4.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -15,6 +15,8 @@ include(generated/rexglue.cmake)
 set(SVR2009_SOURCES
     src/main.cpp
     src/fps_hooks.cpp
+    src/gpu_wait.cpp
+    src/movie_loader.cpp
     src/game_locator.cpp
     src/input_script.cpp
     src/timer_resolution.cpp

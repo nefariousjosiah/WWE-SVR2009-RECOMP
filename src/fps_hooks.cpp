@@ -9,7 +9,7 @@
 
 #include "frame_stats.h"
 
-#include "core/memory_helpers.h"
+#include "reblue/core/memory_helpers.h"
 
 #include <rex/cvar.h>
 #include <rex/logging.h>

@@ -1,3 +1,14 @@
+# Speed: registers that never leave a function become local variables, which the compiler can keep in
+# real CPU registers instead of memory. The few functions that do share such registers are listed in
+# share_registers.toml.
+skip_lr = true
+ctr_as_local = true
+xer_as_local = true
+reserved_as_local = true
+cr_as_local = true
+non_argument_as_local = true
+non_volatile_as_local = true
+
 # Codegen fixes for SvR 2009's default.xex (included from svr2009_manifest.toml [entrypoint]).
 
 # D3D Swap (sub_8225B850) just loaded the present interval (device+13596) into r11; logged.
@@ -137,3 +148,16 @@ address = 0x82406398
 registers = ["r3"]
 return_on_true = true
 
+# The Vibration option is kept (src/vibration_setting.cpp): after the options are fetched, before
+# the profile's answer (r27) is stored over player r30's setting.
+[[midasm_hook]]
+name = "SvrKeepVibrationHook"
+address = 0x824A966C
+registers = ["r3", "r27", "r30"]
+
+# The movie player's background loader (sub_82793AD8) about to start its loop over: it rests a moment
+# (src/movie_loader.cpp), so a movie filling its buffer doesn't keep a processor core busy.
+[[midasm_hook]]
+name = "SvrMovieLoaderTurnHook"
+address = 0x82793C44
+registers = []

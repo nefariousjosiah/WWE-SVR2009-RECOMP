@@ -11,7 +11,7 @@ what it needs to run well on today's hardware. Mods are up to you ([Mods](#mods)
 > disc. None of the disc's files are in this project or its downloads, and it does not condone
 > piracy: please buy the game.
 >
-> **Version 4.0.3, still updated.** Run into a problem?
+> **Version 4.1, still updated.** Run into a problem?
 > [Open an issue](https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP/issues) with `game.log` from
 > the game's folder, your graphics card and a screenshot.
 
@@ -40,7 +40,7 @@ what it needs to run well on today's hardware. Mods are up to you ([Mods](#mods)
   blur is off for a sharp image (a setting). SvR 2009 has no depth of field during matches, unlike
   SvR 2008, so the crowd is sharp either way: the **Background blur** setting only affects the few
   places outside matches where the game uses it.
-- **Widescreen and ultrawide (experimental):** 16:10, 21:9 and 32:9 fill the whole screen, in
+- **Widescreen and ultrawide:** 16:10, 21:9 and 32:9 fill the whole screen, in
   matches and menus alike, with nothing stretched.
 - **Smooth on lower-end PCs too:** no first-time stutters, and far less work per frame.
 - **Matches load in about 20 seconds** instead of nearly a minute.
@@ -72,6 +72,8 @@ what it needs to run well on today's hardware. Mods are up to you ([Mods](#mods)
   <img src="docs/mods/maria-vs-kane-match.jpg" width="49%" alt="SVR09+: Maria vs. Kane">
 </p>
 
+- **v4.1:** Much lower CPU use: less than a third of what it was in the menus and entrances, and
+  less in matches too.
 - **v4.0.3:** The game's Vibration option stays off once you save it (issue #22).
 - **v4.0.1 – v4.0.2:** Titantrons that mods add now play (SVR09+'s Godfather), and the settings
   menu's help text is easier to read.
@@ -122,7 +124,7 @@ ID `7AFA4596`, about 7.3 GB).
 - **Unlock everything:** every superstar, arena, attire and other reward is available. Best treated
   as permanent: switching it off brings back your own progress, but rewards you earn while it's on
   are not saved. DLC you haven't added stays out.
-- **Screen shape (experimental):** 16:10 (Steam Deck, many laptops), 21:9 and 32:9 (ultrawide).
+- **Screen shape:** 16:10 (Steam Deck, many laptops), 21:9 and 32:9 (ultrawide).
   The whole game fills the screen: matches, entrances and cutscenes show more of the arena, nothing
   stretched; menu backgrounds reach the edges while text and panels keep their shape.
 - **Controls:** **Button prompts** (Auto shows the buttons of what you're playing with; or always
@@ -177,7 +179,7 @@ The Windows release runs through Proton, Steam's compatibility layer: 720p at 60
 - **Settings:** press **View + Menu** together. To use a back button instead: the game's
   *Controller settings* > *Edit Layout* > *Back Grip Buttons* > **L4** > *Keyboard* > **F1**.
 - **Black bars:** the game is 16:9 and the Deck's screen 16:10; *Screen shape* > *16:10* in the
-  settings menu fills it without stretching (experimental), *Stretch to fill* by stretching.
+  settings menu fills it without stretching, *Stretch to fill* by stretching.
 - **Quit** with the Steam button > *Exit game*. You can rename the shortcut (*WWE SmackDown vs. Raw
   2009*) and set its artwork in its properties.
 

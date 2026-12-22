@@ -9,29 +9,28 @@
 // That loop takes the profile's answer in r27, gets the options with sub_823EDC30, and stores r27
 // as player r30's byte. Giving it the byte the save has makes the store change nothing. Without a
 // save the profile's "on" still stands, as before.
+//
+// The hook runs right after that call (config/default.toml), so r3 is the options.
 
 #include <cstdint>
 
-#include <rex/hook.h>
 #include <rex/logging.h>
-#include <rex/types.h>
+#include <rex/ppc.h>
+
+#include "reblue/core/memory_helpers.h"
 
 namespace {
-constexpr uint32_t kAfterLoad = 0x824A966C;  // where sub_823EDC30 returns to in that loop
-constexpr uint32_t kVibration = 0x1C36D;     // one byte a player, 0 = off
+constexpr uint32_t kVibration = 0x1C36D;  // one byte a player, 0 = off
 constexpr uint32_t kPlayers = 4;
 }  // namespace
 
-REX_EXTERN(__imp__sub_823EDC30);
-REX_HOOK_RAW(sub_823EDC30) {
-  const uint32_t from = uint32_t(ctx.lr);
-  __imp__sub_823EDC30(ctx, base);
-  if (from != kAfterLoad || ctx.r30.u32 >= kPlayers)
+void SvrKeepVibrationHook(PPCRegister& r3, PPCRegister& r27, PPCRegister& r30) {
+  if (r30.u32 >= kPlayers)
     return;
-  const uint8_t saved = *(base + ctx.r3.u32 + ctx.r30.u32 + kVibration);
+  const uint8_t saved = bd::mem::load<uint8_t>(r3.u32 + r30.u32 + kVibration);
   if (saved > 1)  // not an on/off: leave it to the game
     return;
-  if (saved != ctx.r27.u8)
-    REXLOG_INFO("Vibration: player {} keeps the saved setting ({})", ctx.r30.u32 + 1, saved ? "on" : "off");
-  ctx.r27.u64 = saved;
+  if (saved != r27.u8)
+    REXLOG_INFO("Vibration: player {} keeps the saved setting ({})", r30.u32 + 1, saved ? "on" : "off");
+  r27.u64 = saved;
 }
