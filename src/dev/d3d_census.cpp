@@ -364,7 +364,8 @@ REX_HOOK_RAW(sub_822576D0) { g_census.Hit(207, ctx); __imp__sub_822576D0(ctx, ba
 REX_HOOK_RAW(sub_82257848) { g_census.Hit(208, ctx); __imp__sub_82257848(ctx, base); }
 REX_HOOK_RAW(sub_82257878) { g_census.Hit(209, ctx); __imp__sub_82257878(ctx, base); }
 REX_HOOK_RAW(sub_82257940) { g_census.Hit(210, ctx); __imp__sub_82257940(ctx, base); }
-REX_HOOK_RAW(sub_82257958) { g_census.Hit(211, ctx); __imp__sub_82257958(ctx, base); }
+// sub_82257958 is already hooked by src/gpu_wait.cpp. Defining it here too is a
+// duplicate symbol with Mach-O/ld64, so census hit 211 is intentionally omitted.
 REX_HOOK_RAW(sub_82257A30) { g_census.Hit(212, ctx); __imp__sub_82257A30(ctx, base); }
 REX_HOOK_RAW(sub_82257BB8) { g_census.Hit(213, ctx); __imp__sub_82257BB8(ctx, base); }
 REX_HOOK_RAW(sub_82257C08) { g_census.Hit(214, ctx); __imp__sub_82257C08(ctx, base); }

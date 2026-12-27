@@ -40,7 +40,7 @@ target_include_directories(svr_native_thirdparty PUBLIC
 if(WIN32)
     set(SVR_DXC "${SVR_XENOS_DIR}/thirdparty/dxc-bin/bin/x64/dxc.exe")
 elseif(APPLE)
-    set(SVR_DXC "${SVR_XENOS_DIR}/thirdparty/dxc-bin/bin/x64/dxc-macos")
+    set(SVR_DXC "${SVR_XENOS_DIR}/thirdparty/dxc-bin/bin/arm64/dxc-macos")
 else()
     set(SVR_DXC "${SVR_XENOS_DIR}/thirdparty/dxc-bin/bin/x64/dxc-linux")
 endif()
@@ -142,6 +142,15 @@ function(svr_add_native_renderer target)
     set_source_files_properties(${SVR_NATIVE_SOURCES} PROPERTIES
         COMPILE_OPTIONS "-include;${SVR_NATIVE_ROOT}/src/native/svr_d3d_names.h")
     target_link_libraries(${target} PRIVATE plume svr_native_thirdparty rex::o1heap)
-    # Linker map: names recompiled functions in crash stacks.
-    target_link_options(${target} PRIVATE "-Wl,/MAP:${CMAKE_BINARY_DIR}/svr2009.map")
+    if(APPLE)
+        # re:Blue's encoding.cpp uses POSIX iconv, which is a separate library on macOS.
+        target_link_libraries(${target} PRIVATE iconv)
+    endif()
+    # Linker map: names recompiled functions in crash stacks. The /MAP spelling
+    # is MSVC/lld-link only; ld64 uses -map and rejects the Windows form.
+    if(WIN32)
+        target_link_options(${target} PRIVATE "-Wl,/MAP:${CMAKE_BINARY_DIR}/svr2009.map")
+    elseif(APPLE)
+        target_link_options(${target} PRIVATE "-Wl,-map,${CMAKE_BINARY_DIR}/svr2009.map")
+    endif()
 endfunction()
