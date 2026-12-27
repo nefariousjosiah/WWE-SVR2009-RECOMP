@@ -11,7 +11,7 @@ what it needs to run well on today's hardware. Mods are up to you ([Mods](#mods)
 > disc. None of the disc's files are in this project or its downloads, and it does not condone
 > piracy: please buy the game.
 >
-> **Version 4.1, still updated.** Run into a problem?
+> **Version 4.2, still updated.** Run into a problem?
 > [Open an issue](https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP/issues) with `game.log` from
 > the game's folder, your graphics card and a screenshot.
 
@@ -57,6 +57,8 @@ what it needs to run well on today's hardware. Mods are up to you ([Mods](#mods)
   buttons) for the keyboard, Xbox buttons otherwise: in the menus, the loading tips and the match
   prompts (finishers, reversals, button mashing). They switch as soon as you pick up the other one,
   or choose them in **F1** > **Controls** > **Button prompts**.
+- **The old ringside camera:** SvR 2009 zooms in when you leave the ring. The **Ringside camera**
+  setting brings back the wide view of SvR 2007 and 2008.
 - **Unlock everything** with one setting, if you'd rather not earn it all again.
 - **Skip the intros if you like:** the original intros stay on; **F1** > **Intros** > **Skip to
   title screen** starts the game at Press START.
@@ -72,6 +74,8 @@ what it needs to run well on today's hardware. Mods are up to you ([Mods](#mods)
   <img src="docs/mods/maria-vs-kane-match.jpg" width="49%" alt="SVR09+: Maria vs. Kane">
 </p>
 
+- **v4.2:** New **Ringside camera** setting: the wide view from SvR 2007 and 2008 when you leave the
+  ring, instead of the close-up.
 - **v4.1:** Much lower CPU use: less than a third of what it was in the menus and entrances, and
   less in matches too.
 - **v4.0.3:** The game's Vibration option stays off once you save it (issue #22).
@@ -115,12 +119,18 @@ ID `7AFA4596`, about 7.3 GB).
 
 - **The settings menu:** **Mods**, resolution (Auto, 480p, 720p, 1080p, 1440p, 4K, 8K), graphics
   API (Auto, Direct3D 12, Vulkan), fullscreen or window, 60 or 30 fps, **Screen shape**,
-  **Edge blur**, **Background blur**, FPS counter, sound, **Language**, **Unlock everything**,
+  **Edge blur**, **Background blur**, **Ringside camera**, FPS counter, sound, **Language**, **Unlock everything**,
   **Intros**, **Controls** (button prompts, keyboard and mouse, controllers), CPU priority and
   updates. Saved in `svr2009.toml`.
 - **Language:** the game's text and menus in English, Español, Français, Deutsch or Italiano (the
   commentary is English only, as on the disc). Pick one and press A twice to restart straight
   into it.
+- **Ringside camera:** in some match types (a normal one on one, for example) SvR 2009 zooms in on
+  your superstar when you leave the ring. **Wide** keeps the zoomed-out view of SvR 2007 and 2008
+  instead. It changes at once, even in the middle of a match, and the camera in the ring stays the
+  same.
+
+  <img src="docs/ringside-camera.jpg" width="720" alt="The same moments outside the ring with the close-up and with the wide camera">
 - **Unlock everything:** every superstar, arena, attire and other reward is available. Best treated
   as permanent: switching it off brings back your own progress, but rewards you earn while it's on
   are not saved. DLC you haven't added stays out.
@@ -537,6 +547,7 @@ This game has 21 of these:
 | `SvrSkipIntrosLegalHook` | `0x82406720` | [skip_intros.cpp](src/skip_intros.cpp) | Lets the legal screen end early |
 | `SvrSkipIntrosLogoHook` | `0x82406398` | [skip_intros.cpp](src/skip_intros.cpp) | Skips the logo movie's scene |
 | `SvrKeepVibrationHook` | `0x824A966C` | [vibration_setting.cpp](src/vibration_setting.cpp) | Keeps the saved Vibration setting |
+| `SvrRingsideCameraHook` | `0x821A5BA4` | [ringside_camera.cpp](src/ringside_camera.cpp) | Keeps the wide camera outside the ring |
 | `SvrMovieLoaderTurnHook` | `0x82793C44` | [movie_loader.cpp](src/movie_loader.cpp) | Rests the movie loader between bursts |
 
 </details>
@@ -722,6 +733,23 @@ profile's answer over the saved one. There's no dashboard here and that answer i
 turning Vibration off never lasted. [`vibration_setting.cpp`](src/vibration_setting.cpp) hooks the
 loop that does the overwriting and hands it the byte the save already has, so the write changes nothing.
 
+#### The ringside camera
+
+The wide camera of SvR 2007 and 2008 is still in SvR 2009, with the same distances and angles. 2009 puts a
+second camera on top of it in some match types, and asks that one first every frame (`sub_821A5908`). It
+has two views: one for the ring, and a close-up from one of four fixed spots for when you're outside.
+[`ringside_camera.cpp`](src/ringside_camera.cpp) hooks the place where it picks between them:
+
+```cpp
+// True: the 2009 camera has no view this frame.
+bool SvrRingsideCameraHook(PPCRegister& r29, PPCRegister& r31) {
+  if (r29.u32 != 0 || !REXCVAR_GET(svr_classic_ringside))  // r29 = 1: the ring view, left alone
+    return false;
+```
+
+"No view" is an answer the game already knows, so it goes on with the wide camera by itself. The hook also
+hands that camera's position back to the ring view, which then moves on from there instead of jumping.
+
 </details>
 
 <details>
@@ -772,6 +800,7 @@ the Steam Deck, which it recognises by Wine's `wine_get_version`.
 | [`src/unlock_all.cpp`](src/unlock_all.cpp) | Unlock everything |
 | [`src/svr09plus.cpp`](src/svr09plus.cpp) | The SVR09+ mod's code changes |
 | [`src/vibration_setting.cpp`](src/vibration_setting.cpp) | Keeps the Vibration option |
+| [`src/ringside_camera.cpp`](src/ringside_camera.cpp) | The wide camera outside the ring |
 | [`src/mods.cpp`](src/mods.cpp) | The Mods section |
 | [`src/pad_icons.cpp`](src/pad_icons.cpp) | Button pictures for your controller |
 | [`src/key_glyphs.cpp`](src/key_glyphs.cpp) | Key pictures for the keyboard |

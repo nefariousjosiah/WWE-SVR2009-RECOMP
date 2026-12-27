@@ -123,6 +123,7 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
     kShape,
     kEdgeBlur,
     kDepthOfField,
+    kRingside,
     kCounter,
     kSound,
     kLanguage,
@@ -179,6 +180,10 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
         {"Background blur", {"Off (sharp)", "On (original)"},
          "Depth of field, outside matches only: the game doesn't use it during a match. Off "
          "keeps everything sharp; On is how the console looked."},
+        {"Ringside camera", {"Close-up (original)", "Wide (2007 & 2008)"},
+         "The camera when you leave the ring. In some matches SvR 2009 zooms in on your superstar; "
+         "Wide keeps the zoomed-out view of SvR 2007 and 2008. Changes at once, even in the middle "
+         "of a match. The camera in the ring stays the same."},
         {"FPS counter", {"Show", "Hide"}, "The frame rate in the corner. F2 also shows or hides it."},
         {"Sound", {"On", "Muted"}, "Mute all of the game's sound."},
         // The languages on the disc. UTF-8 escapes: the source isn't compiled as UTF-8 everywhere.
@@ -221,6 +226,7 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
     values_[kShape] = ShapeRow(std::atoi(Get("bd_aspect_ratio").c_str()));
     values_[kEdgeBlur] = Get("svr_edge_blur") == "true" ? 1 : 0;
     values_[kDepthOfField] = Get("svr_depth_of_field") == "true" ? 1 : 0;
+    values_[kRingside] = Get("svr_classic_ringside") == "true" ? 1 : 0;
     values_[kCounter] = hooks_.fps_counter_on && hooks_.fps_counter_on() ? 0 : 1;
     values_[kSound] = Get("audio_mute") == "true" ? 1 : 0;
     values_[kLanguage] = LanguageRow(std::atoi(Get("user_language").c_str()));
@@ -289,6 +295,9 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
         break;
       case kDepthOfField:
         Set("svr_depth_of_field", v == 1 ? "true" : "false");
+        break;
+      case kRingside:
+        Set("svr_classic_ringside", v == 1 ? "true" : "false");
         break;
       case kGraphicsApi: {
         // A string setting: quoted in the toml file.

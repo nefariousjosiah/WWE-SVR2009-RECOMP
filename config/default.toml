@@ -161,3 +161,12 @@ registers = ["r3", "r27", "r30"]
 name = "SvrMovieLoaderTurnHook"
 address = 0x82793C44
 registers = []
+
+# The ringside camera (src/ringside_camera.cpp; issue #10): SvR 2009's match camera (sub_821A5908)
+# has decided between its ring view (r29 = 1) and its close-up at ringside (0), r31 = the camera.
+# True jumps to where it answers "no view", so the normal camera, as in SvR 2007 and 2008, has it.
+[[midasm_hook]]
+name = "SvrRingsideCameraHook"
+address = 0x821A5BA4
+registers = ["r29", "r31"]
+jump_address_on_true = 0x821A5960
