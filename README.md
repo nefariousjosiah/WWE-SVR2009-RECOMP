@@ -1,7 +1,7 @@
-# WWE SmackDown vs. Raw 2009 — native PC, Linux & Steam Deck
+# WWE SmackDown vs. Raw 2009 — native PC, Linux, Steam Deck & macOS
 
-The Xbox 360 version of **WWE SmackDown vs. Raw 2009**, recompiled to run natively on Windows, Linux
-and the Steam Deck: no emulator, **60 fps**, up to **8K**.
+The Xbox 360 version of **WWE SmackDown vs. Raw 2009**, recompiled to run natively on Windows, Linux,
+the Steam Deck and macOS Apple Silicon: no emulator, **60 fps**, up to **8K**.
 
 **The goal is simple: bring the game back so people can play it again, natively on PC at 60 fps.**
 Out of the box it's the same game you remember, with no roster changes or reworked gameplay: only
@@ -194,6 +194,29 @@ The Windows release runs through Proton, Steam's compatibility layer: 720p at 60
   2009*) and set its artwork in its properties.
 
 </details>
+
+## macOS Apple Silicon: build and play
+
+Native Apple Silicon support is built from source with your own disc image.
+You need an Apple Silicon Mac, macOS 13.3 or newer, Xcode Command Line Tools,
+and Homebrew packages `cmake`, `ninja` and `python`.
+
+```bash
+brew install cmake ninja python
+tools/macos/setup.sh --iso "/path/to/your-svr2009.iso"
+SVR_DUMP_SHADERS="$PWD/logs/shaders" tools/macos/run.sh --census
+tools/macos/build_shader_cache.sh
+tools/macos/build.sh --native
+tools/macos/run.sh
+```
+
+The census step collects shaders through the emulated GPU and runs slowly;
+play through the menus and at least one match (a full dump is 497 shaders).
+Then build the native shader cache and renderer as above. To package a
+personal app bundle, run `tools/macos/package_app.sh`.
+
+Full requirements, disk-space notes, fullscreen details and known quirks are
+in [README_MACOS.md](README_MACOS.md).
 
 ## Updating
 
