@@ -377,12 +377,6 @@ SVR2009-NATIVE\
 | The mod isn't on the Mods page | It needs a folder of its own inside `mods`; loose files aren't used. |
 | Nothing changed in the game | Check the mod is **On** and that you restarted. `game.log` lists what each mod replaced, on lines starting with `Mods:`. |
 
-## Known issues
-
-- **Local multiplayer:** with **Separate players**, if a controller shows up twice (Steam Input,
-  DS4Windows, DSX) and the copy drops out, the game pauses for player 2 ("2P paused") until it comes
-  back: close or turn off the app making the copy.
-
 ## Troubleshooting
 
 | What happens | What to do |
