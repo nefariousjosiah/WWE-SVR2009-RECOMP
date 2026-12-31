@@ -12,6 +12,7 @@
 #include <cfloat>
 #include <chrono>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -45,6 +46,8 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
     std::function<void(bool)> set_fps_counter;
     std::function<svr::Updater*()> updater;  // nullptr until the game has started
     std::function<void()> quit;               // after the updater started the new version
+    std::function<void()> exit;    // Exit game: closes the game as its window's close button does
+    std::function<bool()> saving;  // the game is writing a save file right now
     // Every controller the game sees (SDL: PlayStation, Switch, Xbox...), in XInput button bits,
     // read even while the game's own input is off. XInput alone only sees Xbox-style pads.
     std::function<bool(uint16_t& buttons, int16_t& lx, int16_t& ly)> read_pad;
@@ -71,9 +74,14 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
 #endif
   }
 
-  void Toggle() { open_ ? Close() : Open(); }
+  void Toggle() {
+    if (!exiting_)
+      open_ ? Close() : Open();
+  }
   // F5: straight to the Mods page, or closes it.
   void ToggleMods() {
+    if (exiting_)
+      return;
     if (open_ && mods_page_) {
       Close();
       return;
@@ -87,7 +95,26 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
 
  protected:
   void OnDraw(ImGuiIO& io) override {
-    const Pad pad = ReadPad();
+    Pad pad = ReadPad();
+    // Developer aid: SVR_OPEN_MENU_AT_MS=<ms>[,<row>[,<hold>]] opens the menu once that long after
+    // start, on that row, and a second later holds A for <hold> ms (screenshots and tests without
+    // keyboard focus).
+    static const auto start = Clock::now();
+    static const char* const open_spec = std::getenv("SVR_OPEN_MENU_AT_MS");
+    if (open_spec) {
+      static long long at = -1, hold = 0;
+      static int row = 0;
+      static const bool parsed = std::sscanf(open_spec, "%lld,%d,%lld", &at, &row, &hold) > 0;
+      static bool opened = false;
+      const auto ms =
+          std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - start).count();
+      if (parsed && !opened && ms >= at) {
+        opened = true;
+        Open();
+        selected_ = std::clamp(row, 0, kRows - 1);
+      }
+      pad.a |= opened && ms >= at + 1000 && ms < at + 1000 + hold;
+    }
     // Developer aid: SVR_OPEN_CONTROLS_AT_MS, SVR_OPEN_KEYS_PAGE_AT_MS (keyboard_setup.h).
     if (controls_.DevAutoOpen()) {
       Open();
@@ -133,6 +160,7 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
     kPriority,
     kCheckUpdates,
     kUpdate,
+    kExit,
     kClose,
     kRows
   };
@@ -208,6 +236,9 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
          "At startup the game asks GitHub whether a newer version of this port is out. Nothing is "
          "downloaded unless you choose Update."},
         {"Update", {}, ""},  // value and hint from the updater
+        {"Exit game", {},
+         "Closes the game. Hold A, Enter or the left mouse button until the bar is full: a short "
+         "press does nothing. Anything you haven't saved in the game is lost."},
         {"Close", {}, "Back to the game. Your settings are saved."},
     };
     return rows;
@@ -667,7 +698,63 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
     return false;
   }
 
+  // Exit game is held, not pressed, so a stray press or click can't close the game. Called with
+  // every frame of the rows; returns how full the bar is (0 to 1). Only a hold that starts on the
+  // row counts.
+  static constexpr float kExitSeconds = 1.5f;
+  bool Updating() const {
+    return Updater() && Updater()->state() == svr::Updater::State::kWorking;
+  }
+  float HoldToExit(bool mouse) {
+    const auto now = Clock::now();
+    const float step = std::chrono::duration<float>(now - exit_tick_).count();
+    exit_tick_ = now;
+    const bool held = mouse || last_.a || ImGui::IsKeyDown(ImGuiKey_Enter) ||
+                      ImGui::IsKeyDown(ImGuiKey_Space);
+    const bool pressed = held && !exit_was_held_;
+    exit_was_held_ = held;
+    if (selected_ == kExit && hooks_.saving && hooks_.saving())
+      saving_until_ = now + std::chrono::milliseconds(1500);
+    if (!exiting_) {
+      if (selected_ != kExit || !held || Updating())
+        exit_armed_ = false;
+      else if (pressed)
+        exit_armed_ = true;
+      // A long frame (loading) counts as a short one: the bar is always seen filling.
+      exit_held_ = exit_armed_ ? exit_held_ + std::min(step, 0.1f) : 0.0f;
+      if (exit_held_ < kExitSeconds)
+        return exit_held_ / kExitSeconds;
+      exiting_ = true;
+      exit_by_ = now + std::chrono::seconds(10);
+    }
+    // A save being written is finished first, for at most 10 s.
+    if ((now >= saving_until_ || now >= exit_by_) && hooks_.exit)
+      hooks_.exit();
+    return 1.0f;
+  }
+  void DrawExitRow(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float value_mid, bool hovered, float s) {
+    const float full = HoldToExit(hovered && ImGui::IsMouseDown(ImGuiMouseButton_Left));
+    if (full > 0.0f)
+      dl->AddRectFilled(p0, ImVec2(p0.x + (p1.x - p0.x) * full, p1.y), IM_COL32(214, 38, 38, 255),
+                        8 * s);
+    const bool sel = selected_ == kExit;
+    const char* value = "Hold to exit";
+    if (Updating())
+      value = "Wait for the update";
+    else if (exiting_)
+      value = Clock::now() < saving_until_ ? "Saving first" : "Closing";
+    else if (exit_armed_)
+      value = "Keep holding";
+    const float y = (p0.y + p1.y - ImGui::GetFontSize()) * 0.5f;
+    dl->AddText(ImVec2(p0.x + 20 * s, y),
+                sel ? IM_COL32(236, 238, 244, 255) : IM_COL32(150, 156, 172, 255), "Exit game");
+    dl->AddText(ImVec2(value_mid - ImGui::CalcTextSize(value).x * 0.5f, y),
+                sel ? IM_COL32(255, 255, 255, 255) : IM_COL32(236, 238, 244, 255), value);
+  }
+
   void HandleInput(const Pad& pad) {
+    if (exiting_)
+      return;
     if (controls_.IsOpen()) {
       controls_.Input({pad.up, pad.down, pad.left, pad.right, pad.a, pad.b, pad.x});
       return;
@@ -850,6 +937,10 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
           const char* label = "Close";
           const float tw = ImGui::CalcTextSize(label).x;
           dl->AddText(ImVec2(p0.x + (inner - tw) * 0.5f, cy - fh * 0.5f), sel ? text : dim, label);
+          continue;
+        }
+        if (i == kExit) {
+          DrawExitRow(dl, p0, p1, p0.x + value_x + (inner - value_x) * 0.5f, hovered, s);
           continue;
         }
         dl->AddText(ImVec2(p0.x + 20 * s, cy - fh * 0.5f), sel ? text : dim, row.name);
@@ -1232,6 +1323,10 @@ class SettingsMenuDialog : public rex::ui::ImGuiDialog {
   Clock::time_point notice_until_, hold_until_;
   int selected_ = 0;
   int values_[kRows] = {};
+  // Exit game (HoldToExit).
+  bool exit_was_held_ = false, exit_armed_ = false, exiting_ = false;
+  float exit_held_ = 0.0f;  // seconds
+  Clock::time_point exit_tick_, saving_until_, exit_by_;
   Pad last_;
   Clock::time_point rep_[4];
   // The Controls page (keyboard_setup.h), shown in place of the rows while it's open.

@@ -10,10 +10,16 @@
 #include <rex/rex_app.h>
 #include <rex/runtime.h>
 #include <rex/system/gpu_plugin.h>
+#include <rex/system/kernel_state.h>
+#include <rex/system/xam/user_profile.h>
+#include <rex/system/xfile.h>
 #include <rex/input/input_system.h>
 #include <rex/ui/keybinds.h>
 
+#include <algorithm>
 #include <atomic>
+#include <chrono>
+#include <cstdio>
 #include <filesystem>
 #include <memory>
 
@@ -218,6 +224,52 @@ class Svr2009App : public rex::ReXApp {
     REXLOG_INFO("Input: controllers {}", shared ? "all on player 1" : "separate players");
   }
 
+  // The game is saving: a file of its save is open for writing, or the old save is already deleted
+  // and the new one isn't there yet (the game replaces the whole save). Exit game waits for it.
+  bool WritingSave() {
+    auto* kernel = runtime() ? runtime()->kernel_state() : nullptr;
+    if (!kernel)
+      return false;
+    using namespace std::chrono_literals;
+    namespace fs = std::filesystem;
+    const auto now = std::chrono::steady_clock::now();
+    if (now - saves_checked_ > 1s)
+      most_saves_ = 0;
+    saves_checked_ = now;
+    // A save's folder that is gone since the last look, or brand new, is being replaced. Only the
+    // folder above it is read: a look inside could get in the way of the game's own delete.
+    char folder[40];
+    std::snprintf(folder, sizeof(folder), "%016llX/%08X/00000001",
+                  static_cast<unsigned long long>(kernel->user_profile()->xuid()),
+                  kernel->title_id());
+    size_t saves = 0;
+    bool fresh = false;
+    std::error_code ec;
+    for (fs::directory_iterator it(runtime()->user_data_root() / folder, ec), end; !ec && it != end;
+         it.increment(ec)) {
+      std::error_code no_time;
+      const auto age = fs::file_time_type::clock::now() - it->last_write_time(no_time);
+      fresh |= !no_time && age >= 0s && age < 1s;
+      ++saves;
+    }
+    most_saves_ = std::max(most_saves_, saves);
+    if (fresh || saves < most_saves_)
+      return true;
+
+    rex::thread::global_critical_region region;
+    const auto lock = region.TryAcquire();  // never waits for the game here
+    if (!lock.owns_lock())
+      return false;
+    using Access = rex::filesystem::FileAccess;
+    constexpr uint32_t kWrite = Access::kGenericAll | Access::kGenericWrite |
+                                Access::kFileWriteData | Access::kFileAppendData;
+    for (const auto& file : kernel->object_table()->GetObjectsByType<rex::system::XFile>())
+      if ((file->file_access() & kWrite) &&
+          file->entry()->absolute_path().starts_with("\\Device\\Content\\"))
+        return true;
+    return false;
+  }
+
   void OnShutdown() override {
 #if defined(SVR_NATIVE_RENDERER)
     overlay_drawer_ = nullptr;
@@ -320,6 +372,15 @@ class Svr2009App : public rex::ReXApp {
     hooks.window = window();
     hooks.updater = [this] { return updater_.get(); };
     hooks.quit = [this] { app_context().QuitFromUIThread(); };
+    // Exit game: what the window's close button does (ReXApp::OnClosing), once the menu is done
+    // drawing.
+    hooks.exit = [this] {
+      app_context().CallInUIThreadDeferred([this] {
+        if (window())
+          window()->RequestClose();
+      });
+    };
+    hooks.saving = [this] { return WritingSave(); };
     settings_menu_ = std::make_unique<SettingsMenuDialog>(
         drawer, "WWE SmackDown vs. Raw 2009   v" SVR_VERSION,
         rex::filesystem::GetExecutableFolder() / "svr2009.toml", std::move(hooks));
@@ -390,6 +451,9 @@ class Svr2009App : public rex::ReXApp {
   std::unique_ptr<FpsCounterDialog> fps_counter_;
   std::unique_ptr<SettingsMenuDialog> settings_menu_;
   std::unique_ptr<svr::Updater> updater_;
+  // WritingSave: the saves on disk, and when it last looked.
+  size_t most_saves_ = 0;
+  std::chrono::steady_clock::time_point saves_checked_;
   std::filesystem::path player_user_data_;  // before a mod's own saves replace it
 #if defined(SVR_NATIVE_RENDERER)
   bd::gpu::ImGuiOverlayDrawer* overlay_drawer_ = nullptr;  // owned by the ImGui drawer
